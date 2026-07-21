@@ -8,6 +8,10 @@ Python library for the DBV Embedded Acoustic Recorder
 pip install git+https://github.com/DBV-Technology-LLC/dbv-edge@v0.0.1
 ```
 
+- pip install upgrades / removes old version automatically
+- pip install also downgrades
+- same version number will not reinstall without --force-reinstall
+
 Optional extras:
 
 | Extra | Pulls in | For |
@@ -15,10 +19,13 @@ Optional extras:
 | `[test]` | `pytest` | Running the test suite |
 | `[dev]` | everything above + `build` | Local development |
 
+`pip install dbv-edge[...]`
+
 ## Quick usage
 
-The device boots with streaming OFF — enable it on the CMD port first
-(v0.0.1 has no command client yet; a command is one single write):
+The device boots with streaming ON but requires $EAR,RECORD,ON to be sent for .wav file Runs
+
+NOTE: v0.0.1 has no command/control yet. A command is a serial $EAR,CMD shown below
 
 ```python
 from dbv_edge import DataStream, SerialTransport
@@ -41,8 +48,6 @@ finally:
 print(stream.stats)     # packets, nbytes, gaps, resyncs, frames_dropped
 ```
 
-More patterns in [examples/](examples/) — start with `stream_stats.py`.
-
 ## Features (v0.0.1)
 
 - USB CDC stream transport (pyserial) behind an `AbstractTransport` ABC
@@ -50,14 +55,9 @@ More patterns in [examples/](examples/) — start with `stream_stats.py`.
 - Wire resync on false markers; gap detection via per-packet sequence numbers (no retry; gaps surface explicitly)
 - Bounded drop-oldest frame buffer — a slow consumer loses old frames (counted), never stalls the reader
 
-Planned (v0.0.2+): `$EAR` command client, device discovery by VID/PID, `Device` orchestrator, UDP transport.
-
-## Concurrency model
-
-Single owner per device — CDC ports and bound UDP sockets are OS-level exclusive. Multi-device will work as N independent instances of the planned `Device` orchestrator, with VID/PID discovery (both v0.0.2+); in v0.0.1, open one `SerialTransport` + `DataStream` per device.
-
 ## Local development
 
+Windows
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -65,17 +65,22 @@ pip install -e ".[dev]"
 pytest
 ```
 
-On Linux/macOS: `python3 -m venv .venv && source .venv/bin/activate`.
+Linux/MacOS
+```shell
+python3 -m venv .venv && source .venv/bin/activate`.
+```
 
 ## Building from source
 
 ```bash
 pip install build
 python -m build
-# → dist/dbv_edge-X.Y.Z-py3-none-any.whl + dist/dbv_edge-X.Y.Z.tar.gz
 ```
 
-Version is derived from git tags via `setuptools-scm`. Tagged commits → `0.0.1`; untagged commits after a tag → `0.0.2.dev<N>+g<sha>`.
+Output --> dist/dbv_edge-X.Y.Z-py3-none-any.whl + dist/dbv_edge-X.Y.Z.tar.gz
+
+Version is derived from git tags via `setuptools-scm`. Tagged commits → `0.0.1`
+Untagged commits after a tag → `0.0.2.dev<N>+g<sha>`
 
 ## Repo layout
 

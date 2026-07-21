@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dbv-edge"
 dynamic = ["version"]
-description = "Python library for the DBV acoustic sensor: USB CDC / UDP streaming, command control, and MSC recording retrieval."
+description = "Python library for the DBV acoustic sensor: USB CDC / UDP streaming, command control."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "LGPL-3.0-or-later"
@@ -57,7 +57,7 @@ where = ["src"]
 # Ship the PEP 561 marker so downstream type checkers honor our hints.
 "dbv_edge" = ["py.typed"]
 
-[tool.setuptools-scm]
+[tool.setuptools_scm]
 # Version derived from git tags; untagged commits → 0.1.0.dev<N>+g<sha>
 # Writes the resolved version into the built wheel/sdist metadata.
 fallback_version = "0.0.0+unknown"
