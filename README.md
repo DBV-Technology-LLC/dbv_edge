@@ -17,6 +17,7 @@ Optional extras:
 | Extra | Pulls in | For |
 |-------|----------|-----|
 | `[test]` | `pytest` | Running the test suite |
+| `[examples]` | `scipy` | Examples that save .mat files (record_fft) |
 | `[dev]` | everything above + `build` | Local development |
 
 `pip install "dbv-edge[dev] @ git+https://github.com/DBV-Technology-LLC/dbv-edge@v0.0.3"`

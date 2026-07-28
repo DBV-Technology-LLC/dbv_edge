@@ -25,9 +25,12 @@ dependencies = [
 test = [
     "pytest>=8",
 ]
+examples = [
+    "scipy>=1.10",
+]
 dev = [
     "build>=1.2",
-    "dbv-edge[test]",
+    "dbv-edge[test,examples]",
 ]
 
 [project.urls]

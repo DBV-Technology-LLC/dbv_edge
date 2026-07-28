@@ -12,9 +12,6 @@ Record the TS stream to a .wav file.
 ## fft_wav_comparison.m
 Compare device FFT stream against a host spectrogram of the .wav.
 
-## matlab_capture_ts.py / matlab_capture_ts.m
-Capture TS samples into the MATLAB workspace via the Python lib.
-
 ## term_fft.py
 Live FFT waterfall in the terminal (works over SSH).
 
