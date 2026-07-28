@@ -200,6 +200,7 @@ if __name__ == "__main__":
     assert frame.ovl == 50
     assert frame.decim == 4
     assert frame.filtered is True
+    assert frame.bin_hz == (125_000 / 4) / 1024  # bins span the DECIMATED rate
     assert list(frame.dbfs()) == [0.0, -60.0, -96.33, -655.35]
     print("6. FFT packet ok")
 

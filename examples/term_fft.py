@@ -52,9 +52,10 @@ def main() -> None:
         cfg = dev.configure(StreamConfig(mode="FFT", freq=args.freq, nfft=args.nfft,
                                          win="HANN", ovl=0, scale="DB",
                                          decim=args.decim))
-        rate = cfg.freq / cfg.nfft / cfg.decim
-        print(f"0 .. {cfg.freq / 2000:g} kHz | NFFT {cfg.nfft} HANN | "
-              f"{rate:.0f} lines/s | {args.floor:g} dBFS floor | Ctrl+C stops")
+        fs_eff = cfg.freq / cfg.decim       # decimated rate feeding the FFT
+        print(f"0 .. {fs_eff / 2000:g} kHz | NFFT {cfg.nfft} HANN | "
+              f"{fs_eff / cfg.nfft:.0f} lines/s | {args.floor:g} dBFS floor | "
+              f"Ctrl+C stops")
 
         dev.start()
         try:

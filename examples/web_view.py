@@ -31,7 +31,6 @@ import numpy as np
 
 from dbv_edge import Device, FFTFrame, StreamConfig, TimeSeriesFrame
 
-FLOOR = -96.0       # dBFS bottom of the spectrum plot
 TS_POINTS = 2000    # max waveform points per payload
 
 PAGE = b"""<!doctype html>
@@ -68,13 +67,14 @@ tick();
 """
 
 
-def reader(dev: Device, fs: int, latest: dict) -> None:
+def reader(dev: Device, fs: int, floor: float, latest: dict) -> None:
     """Consume frames, keep only the newest one as a ready-to-send JSON body."""
     for frame in dev.frames():
         if isinstance(frame, FFTFrame):
-            payload = {"kind": "fft", "floor": FLOOR,
+            payload = {"kind": "fft", "floor": floor,
                        "info": f"FFT {frame.fft_size} pt @ {fs} Hz | "
-                               f"0..{fs / 2000:g} kHz | {FLOOR:g} dBFS floor",
+                               f"0..{frame.sample_rate / 2000:g} kHz | "
+                               f"{floor:g} dBFS floor",
                        "data": np.round(frame.dbfs(), 1).tolist()}
         elif isinstance(frame, TimeSeriesFrame):
             x = frame.data[::max(1, frame.n_samples // TS_POINTS)]
@@ -94,6 +94,8 @@ def main() -> None:
     ap.add_argument("--mode", default="FFT", choices=("FFT", "TS", "fft", "ts"))
     ap.add_argument("--freq", type=int, default=125_000, help="sample rate in Hz")
     ap.add_argument("--nfft", type=int, default=1024, help="FFT size")
+    ap.add_argument("--floor", type=float, default=-120.0,
+                    help="dBFS at the bottom of the spectrum plot")
     ap.add_argument("--port", type=int, default=8000, help="HTTP port")
     args = ap.parse_args()
 
@@ -128,7 +130,7 @@ def main() -> None:
             cfg = dev.configure(StreamConfig(mode="TS", freq=args.freq, decim=1))
 
         dev.start()
-        threading.Thread(target=reader, args=(dev, cfg.freq, latest),
+        threading.Thread(target=reader, args=(dev, cfg.freq, args.floor, latest),
                          daemon=True).start()
 
         print(f"{mode} @ {cfg.freq} Hz -> http://localhost:{args.port}  (Ctrl+C stops)")

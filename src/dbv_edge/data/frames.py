@@ -94,18 +94,23 @@ class FFTFrame:
     data: npt.NDArray[np.uint16]
     win: Window = Window.RECT
     ovl: int = 0                # window overlap percent (0/25/50)
-    decim: int = 1              # stream decimation M: frame cadence reduced by M
+    decim: int = 1              # stream decimation M: FFT input is the decimated stream
     filtered: bool = False      # anti-alias FIR (0.45*fs/M) was applied before decimation
 
     @property
     def n_bins(self) -> int:
         """Return the number of FFT bins in the data array."""
         return self.data.size
-    
+
+    @property
+    def sample_rate(self) -> float:
+        """Effective sample rate of the samples behind this FFT (frequency / decim)."""
+        return self.frequency / self.decim
+
     @property
     def bin_hz(self) -> float:
-        """Return the frequency resolution (Hz per bin) of the FFT."""
-        return self.frequency / self.fft_size
+        """Return the frequency resolution (Hz per bin): bins span 0..fs/(2*decim)."""
+        return self.sample_rate / self.fft_size
 
     def freqs(self) -> np.ndarray:
         """Return the array ofcenter freq (Hz) of each bin: k * fs/N. Nyquist not incl"""
