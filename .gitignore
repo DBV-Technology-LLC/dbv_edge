@@ -3,6 +3,7 @@ plans/
 .claude/
 *.wav
 *.mat
+*.asv
 
 # Python bytecode
 __pycache__/

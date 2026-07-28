@@ -5,7 +5,7 @@ Python library for the DBV Embedded Acoustic Recorder - Edge Processing
 ## Install
 
 ```bash
-pip install git+https://github.com/DBV-Technology-LLC/dbv-edge@v0.0.2
+pip install git+https://github.com/DBV-Technology-LLC/dbv-edge@v0.0.3
 ```
 
 - pip install upgrades / removes old version automatically
@@ -19,7 +19,7 @@ Optional extras:
 | `[test]` | `pytest` | Running the test suite |
 | `[dev]` | everything above + `build` | Local development |
 
-`pip install "dbv-edge[dev] @ git+https://github.com/DBV-Technology-LLC/dbv-edge@v0.0.2"`
+`pip install "dbv-edge[dev] @ git+https://github.com/DBV-Technology-LLC/dbv-edge@v0.0.3"`
 
 ## Quick Start
 
@@ -51,7 +51,7 @@ print(dev.stream.stats)     # packets, nbytes, gaps, resyncs, crc_errors, frames
 
 `dev.control` is the full command client ($EAR,ACK/VER/TIME/STATUS/CH/STORAGE/STREAM/RECORD + stream settings).
 
-## Features (v0.0.2)
+## Features (v0.0.3)
 
 - USB CDC stream transport (pyserial) behind an `AbstractTransport` ABC
 - Time-series and FFT frame parsing — numpy arrays out, explicit dtype and sample rate
