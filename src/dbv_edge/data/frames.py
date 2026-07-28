@@ -29,7 +29,7 @@ Notes:
 
 """
 
-from enum import Enum
+from enum import Enum, IntEnum
 from dataclasses import dataclass
 import sys
 
@@ -43,6 +43,15 @@ class Scale(str, Enum):
     LIN = "LIN"
     DB = "DB"
 
+# Firmware window-type enum (header.win)
+class Window(IntEnum):
+    RECT = 0
+    HAMMING = 1
+    HANN = 2
+    BLACKMAN = 3
+    BLACKMAN_HARRIS = 4
+    FLATTOP = 5
+
 @dataclass (frozen=True,slots=True)
 class TimeSeriesFrame:
     channel: int
@@ -50,22 +59,29 @@ class TimeSeriesFrame:
     frequency: int
     packet_id: int
     data: npt.NDArray[np.int16]
+    decim: int = 1              # stream decimation M: samples are decim/frequency apart
+    filtered: bool = False      # anti-alias FIR (0.45*fs/M) was applied before decimation
 
     @property
     def volts(self) -> np.ndarray:
         """Convert the ADC data to volts using the VOLTS_PER_LSB conversion factor."""
         return self.data * VOLTS_PER_LSB
-    
+
     @property
     def n_samples(self) -> int:
         """Return the number of samples in the data array."""
         return self.data.size
-    
+
+    @property
+    def sample_rate(self) -> float:
+        """Effective sample rate of the data in Hz (frequency / decim)."""
+        return self.frequency / self.decim
+
     @property
     def duration(self) -> float:
         """Return the duration of the time series in seconds."""
-        return self.n_samples / self.frequency
-    
+        return self.n_samples / self.sample_rate
+
 
 @dataclass (frozen=True,slots=True)
 class FFTFrame:
@@ -76,6 +92,10 @@ class FFTFrame:
     fft_size: int
     packet_id: int
     data: npt.NDArray[np.uint16]
+    win: Window = Window.RECT
+    ovl: int = 0                # window overlap percent (0/25/50)
+    decim: int = 1              # stream decimation M: frame cadence reduced by M
+    filtered: bool = False      # anti-alias FIR (0.45*fs/M) was applied before decimation
 
     @property
     def n_bins(self) -> int:

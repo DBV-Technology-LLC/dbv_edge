@@ -43,7 +43,7 @@ def capture_ts(cmd: str = "COM14", stream: str = "COM13",
     seconds = float(seconds)
 
     with Device(cmd_port=str(cmd), stream_port=str(stream)) as dev:
-        cfg = dev.configure(StreamConfig(mode="TS", freq=freq))
+        cfg = dev.configure(StreamConfig(mode="TS", freq=freq, decim=1))
 
         need = int(seconds * cfg.freq)
         got = 0

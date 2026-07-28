@@ -30,7 +30,8 @@ Keys:             Description:                              Get/Set:
 - $EAR,WS         -- Window size                            - GET/SET
 - $EAR,WIN        -- Window type                            - GET/SET
 - $EAR,OVL        -- Window overlap percent                 - GET/SET
-- $EAR,DECIM      -- FFT-stream decimation factor           - GET/SET
+- $EAR,DECIM      -- stream decimation factor M             - GET/SET
+- $EAR,FILT       -- DECIM anti-alias FIR on/off            - GET/SET
 - $EAR,SCALE      -- FFT scale (Linear or dB)               - GET/SET
 
 Timeout:
@@ -156,8 +157,9 @@ class ControlClient:
         return self.request("STREAM", *args)[0] == "ON"
 
     def record(self, on: bool | None = None) -> bool:
-        """SD .wav recording on/off, independent of the stream. Redundant
-        ON/OFF raises (firmware ALREADY_RUNNING / NOT_RUNNING)."""
+        """SD .wav recording on/off, independent of the stream. Always records
+        at full rate (unaffected by DECIM/FILT). Redundant ON/OFF raises
+        (firmware ALREADY_RUNNING / NOT_RUNNING)."""
         args = () if on is None else (self._onoff(on),)
         return self.request("RECORD", *args)[0] == "ON"
 
@@ -193,9 +195,16 @@ class ControlClient:
         return int(self.request("OVL", *args)[0])
 
     def decim(self, m: int | None = None) -> int:
-        """FFT-stream decimation, pow2 1..64 (TS always ships full rate)."""
+        """Stream decimation M, pow2 1..64 (TS and FFT): effective stream rate
+        = freq/M. SD recording is unaffected and always runs at full rate."""
         args = () if m is None else (m,)
         return int(self.request("DECIM", *args)[0])
+
+    def filt(self, on: bool | None = None) -> bool:
+        """DECIM anti-alias FIR (cutoff 0.45*fs/M), active only when M > 1.
+        Enabled by default."""
+        args = () if on is None else (self._onoff(on),)
+        return self.request("FILT", *args)[0] == "ON"
 
     def scale(self, scale: str | None = None) -> str:
         """FFT scale: LIN | DB."""
@@ -238,6 +247,8 @@ class ControlClient:
             self.overlap(config.ovl)
         if config.decim is not None:
             self.decim(config.decim)
+        if config.filt is not None:
+            self.filt(config.filt)
         if config.scale is not None:
             self.scale(config.scale)
         return StreamConfig.from_cfg(self.cfg())

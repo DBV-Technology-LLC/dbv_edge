@@ -2,6 +2,7 @@ docs/
 plans/
 .claude/
 *.wav
+*.mat
 
 # Python bytecode
 __pycache__/

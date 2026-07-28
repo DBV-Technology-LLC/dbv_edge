@@ -38,7 +38,8 @@ def main() -> None:
                     st = dev.stream.stats
                     print(f"{now - t0:5.0f}  {st.packets:6d} pkts  "
                           f"{st.nbytes / 1024:8.1f} kB  gaps={st.gaps}  "
-                          f"resyncs={st.resyncs}  dropped={st.frames_dropped}")
+                          f"resyncs={st.resyncs}  crc={st.crc_errors}  "
+                          f"dropped={st.frames_dropped}")
                     t_print = now
 
                 # Break after specified run time
@@ -51,7 +52,8 @@ def main() -> None:
         elapsed = time.monotonic() - t0
         
         print(f"{elapsed:.1f} s: {st.packets} packets, {st.nbytes / 1024:.1f} kB, "
-              f"gaps={st.gaps}, resyncs={st.resyncs}, dropped={st.frames_dropped}")
+              f"gaps={st.gaps}, resyncs={st.resyncs}, crc={st.crc_errors}, "
+              f"dropped={st.frames_dropped}")
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ Notes:
 - Gap math is wrap-safe: packet_id is u16 and rolls 65535 -> 0.
 - Stats vocabulary: gaps = device-side drops (packet_id jumps),
   resyncs = host wire trouble (false markers, lives in the parser),
+  crc_errors = plausible headers failing CRC-8 (framing corruption, parser),
   frames_dropped = consumer fell behind (lives in the buffer).
 - Counters are plain ints, no lock: single writer (reader thread); a stats
   snapshot may tear a few packets across fields, fine for stats.
@@ -38,6 +39,7 @@ class StreamStats:
     nbytes: int = 0
     gaps: int = 0               # packets the DEVICE dropped (packet_id jumps)
     resyncs: int = 0            # false sync markers the parser skipped past
+    crc_errors: int = 0         # plausible headers that failed the CRC-8 check
     frames_dropped: int = 0     # frames evicted because the consumer lagged
     last_packet_id: int | None = None
 
@@ -81,7 +83,7 @@ class DataStream:
         """Reader loop. Empty reads just come back after the transport
         timeout -- which is exactly how often the stop event is re-checked."""
         while not self._stop.is_set():
-            # 8192-byte gulps ~= one TS packet (16 hdr + 8192 payload)
+            # 8192-byte gulps ~= one TS packet (20 hdr + 8192 payload)
             data = self._transport.read_available(max_size=8192)
             for pkt in self._parser.feed(data):
                 h = pkt.header
@@ -110,6 +112,7 @@ class DataStream:
                            nbytes=self._nbytes,
                            gaps=self._gaps,
                            resyncs=self._parser.resyncs,
+                           crc_errors=self._parser.crc_errors,
                            frames_dropped=self._buffer.dropped,
                            last_packet_id=self._last_id)
 

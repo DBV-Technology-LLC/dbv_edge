@@ -125,7 +125,7 @@ def main() -> None:
                                              nfft=args.nfft, win="HANN",
                                              ovl=0, scale="DB", decim=1))
         else:
-            cfg = dev.configure(StreamConfig(mode="TS", freq=args.freq))
+            cfg = dev.configure(StreamConfig(mode="TS", freq=args.freq, decim=1))
 
         dev.start()
         threading.Thread(target=reader, args=(dev, cfg.freq, latest),

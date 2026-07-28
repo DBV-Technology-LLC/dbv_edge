@@ -46,7 +46,7 @@ with Device(cmd_port="COM14", stream_port="COM13") as dev:
     dev.start()                                     # background reader thread
     for frame in dev.frames(only=TimeSeriesFrame):  # TimeSeriesFrame | FFTFrame
         print(frame.packet_id, frame.data.shape)
-print(dev.stream.stats)     # packets, nbytes, gaps, resyncs, frames_dropped
+print(dev.stream.stats)     # packets, nbytes, gaps, resyncs, crc_errors, frames_dropped
 ```
 
 `dev.control` is the full command client ($EAR,ACK/VER/TIME/STATUS/CH/STORAGE/STREAM/RECORD + stream settings).
@@ -55,7 +55,7 @@ print(dev.stream.stats)     # packets, nbytes, gaps, resyncs, frames_dropped
 
 - USB CDC stream transport (pyserial) behind an `AbstractTransport` ABC
 - Time-series and FFT frame parsing — numpy arrays out, explicit dtype and sample rate
-- Wire resync on false markers; gap detection via per-packet sequence numbers (no retry; gaps surface explicitly)
+- Wire resync on false markers; header CRC-8 validation; gap detection via per-packet sequence numbers (no retry; gaps surface explicitly)
 - Bounded drop-oldest frame buffer — a slow consumer loses old frames (counted), never stalls the reader
 - Command/control client — $EAR request/response with timeouts, one typed method per command
 - StreamConfig — immutable, validated stream settings; configure() returns the device's actual config

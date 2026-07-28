@@ -30,7 +30,8 @@ class StreamConfig:
     ws: int | None = None           # window size, 1..nfft (< nfft zero-pads)
     win: str | None = None          # window type
     ovl: int | None = None          # overlap percent
-    decim: int | None = None        # FFT-stream decimation (TS unaffected)
+    decim: int | None = None        # stream decimation M (TS and FFT): rate = freq/M
+    filt: bool | None = None        # DECIM anti-alias FIR (0.45*fs/M), on by default
     scale: str | None = None        # LIN | DB
 
     @staticmethod
@@ -50,6 +51,9 @@ class StreamConfig:
         self._check("scale", self.scale, SCALES)
         self._check("nfft", self.nfft, NFFTS)
         self._check("decim", self.decim, DECIMS)
+
+        if self.filt is not None and not isinstance(self.filt, bool):
+            raise ValueError(f"filt={self.filt!r}: expected True or False")
         
         if self.ws is not None:
             if self.ws < 1 or (self.nfft is not None and self.ws > self.nfft):
@@ -63,10 +67,14 @@ class StreamConfig:
     @classmethod
     def from_cfg(cls, cfg: dict) -> "StreamConfig":
         """Build from a cfg() dict (UPPERCASE keys); unknown keys ignored."""
+        filt = cfg.get("FILT")
+        if isinstance(filt, str):
+            filt = filt.upper() == "ON"
         return cls(freq=cfg.get("FREQ"), mode=cfg.get("MODE"),
                    nfft=cfg.get("NFFT"), ws=cfg.get("WS"),
                    win=cfg.get("WIN"), ovl=cfg.get("OVL"),
-                   decim=cfg.get("DECIM"), scale=cfg.get("SCALE"))
+                   decim=cfg.get("DECIM"), filt=filt,
+                   scale=cfg.get("SCALE"))
 
 
 if __name__ == "__main__":
@@ -89,7 +97,7 @@ if __name__ == "__main__":
     # Check invalid values raise ValueError for list of invalid dicts
     for bad in (dict(mode="XX"), dict(win="HAN"), dict(ovl=30),
                 dict(scale="LOG"), dict(nfft=1000), dict(decim=3),
-                dict(nfft=1024, ws=2048), dict(ws=0)):
+                dict(filt="ON"), dict(nfft=1024, ws=2048), dict(ws=0)):
         try:
             StreamConfig(**bad)
             raise AssertionError(f"{bad} should have raised")

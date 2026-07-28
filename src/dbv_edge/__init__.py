@@ -8,7 +8,7 @@ try:
 except PackageNotFoundError:
     __version__ = "0.0.0+unknown"
 
-from dbv_edge.data.frames import TimeSeriesFrame, FFTFrame, Scale
+from dbv_edge.data.frames import TimeSeriesFrame, FFTFrame, Scale, Window
 from dbv_edge.data.buffer import Frame, FrameBuffer
 from dbv_edge.data.stream import DataStream, StreamStats
 from dbv_edge.control.client import ControlClient
@@ -30,5 +30,6 @@ __all__ = [
     "StreamConfig",
     "StreamStats",
     "TimeSeriesFrame",
+    "Window",
     "__version__",
 ]

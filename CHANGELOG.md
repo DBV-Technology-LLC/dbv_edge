@@ -1,3 +1,20 @@
+## 0.0.3 - 2026-07-27
+
+New 20-byte packet header (exact-Hz freq, decim/win/ovl, filtered bit, CRC-8),
+self-describing frames, and headless/interop examples (terminal waterfall,
+browser viewer, MATLAB capture).
+
+### 7/27/2026
+- header.py: 20-byte header — freq u32 exact Hz (was u16 kHz), decim/win/ovl u8 fields, filtered options bit
+- header CRC-8/SMBUS verified in the parser; bad headers rejected, counted as crc_errors in StreamStats
+- frames.py: Window enum; win/ovl/decim/filtered carried on frames; TS duration/sample_rate are decim-aware
+- decim now applies to TS too — TS examples pin decim=1
+- ControlClient.filt() + StreamConfig.filt: DECIM anti-alias FIR (0.45*fs/M) enable/disable
+- adding examples/term_fft.py: FFT waterfall in the terminal (SSH-friendly)
+- adding examples/web_view.py: live TS/FFT browser viewer, stdlib HTTP only
+- adding examples/matlab_capture_ts.py/.m: capture TS into the MATLAB workspace via py interop
+- tests split into test_api.py / test_buffer.py (was test_smoke.py); pyproject trimmed
+
 ## 0.0.2 - 2026-07-24
 
 Command/control layer and high-level Device: $EAR request/response client,

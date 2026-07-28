@@ -5,8 +5,8 @@ Minimal example: configure the EAR for time-series streaming and record
 N seconds to a .wav file.
 
 The TS stream is int16 PCM already, so frames go to disk as-is. The WAV
-sample rate is the device-echoed FREQ in Hz (exact) -- not the kHz-rounded
-value in the packet headers. Stream gaps (see the final stats line) mean
+sample rate is the device-echoed FREQ in Hz. Stream gaps (see the final
+stats line) mean
 missing samples: the file plays fine but its timeline is shortened.
 
 Usage:
@@ -31,7 +31,7 @@ def main() -> None:
     args = ap.parse_args()
 
     with Device(cmd_port=args.cmd, stream_port=args.stream) as dev:
-        cfg = dev.configure(StreamConfig(mode="TS", freq=args.freq))
+        cfg = dev.configure(StreamConfig(mode="TS", freq=args.freq, decim=1))
         print(f"recording {args.seconds:g} s @ {cfg.freq} Hz -> {args.out}")
 
         with wave.open(args.out, "wb") as w:
