@@ -1,3 +1,20 @@
+## 0.0.2 - 2026-07-24
+
+Command/control layer and high-level Device: $EAR request/response client,
+validated StreamConfig settings object, Device orchestrator, TS-to-WAV example.
+
+### 7/24/2026
+- adding control/config.py StreamConfig: immutable validated stream settings, cfg() round trip
+- ControlClient.apply() / Device.configure() take and return StreamConfig
+- converting examples/stream_stats.py to the Device API
+- README quick usage on the Device API
+
+### 7/23/2026
+- adding control/client.py ControlClient: $EAR request/response engine with timeouts + one typed method per command
+- adding device.py Device: owns both ports, configure/start/frames/stop lifecycle, context manager
+- adding examples/record_wav_ts.py: record the TS stream to a .wav file
+- public exports ControlClient, Device, StreamConfig
+
 ## 0.0.1 - 2026-07-21
 
 Bare-minimum USB stream driver: open a COM port, parse the EAR wire format,

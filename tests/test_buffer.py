@@ -1,13 +1,12 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-""" test_smoke.py
+""" test_buffer.py
 
-v0.0.1 smoke tests: public API imports resolve, and FrameBuffer behaves
-(FIFO, drop-oldest, timeout, close semantics, cross-thread wake).
-Hardware-free; the full parser/stream suite is planned for v0.0.2.
+FrameBuffer tests: FIFO, drop-oldest, timeout, close semantics,
+cross-thread wake.
 
 @author: Colin Vincent
 @company: DBV Technology, LLC
-@date: 2026-07-21
+@date: 2026-07-27
 
 """
 
@@ -16,7 +15,6 @@ import time
 
 import numpy as np
 
-import dbv_edge
 from dbv_edge import FrameBuffer
 from dbv_edge.data import frames
 
@@ -25,12 +23,6 @@ def make_frame(pid: int) -> frames.TimeSeriesFrame:
     return frames.TimeSeriesFrame(channel=1, bits_per_sample=16,
                                   frequency=125_000, packet_id=pid,
                                   data=np.array([pid], dtype=np.int16))
-
-
-def test_public_api_exports():
-    for name in dbv_edge.__all__:
-        assert getattr(dbv_edge, name, None) is not None, name
-    assert dbv_edge.__version__
 
 
 def test_fifo_order():

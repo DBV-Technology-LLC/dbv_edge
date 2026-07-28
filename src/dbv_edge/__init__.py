@@ -11,17 +11,23 @@ except PackageNotFoundError:
 from dbv_edge.data.frames import TimeSeriesFrame, FFTFrame, Scale
 from dbv_edge.data.buffer import Frame, FrameBuffer
 from dbv_edge.data.stream import DataStream, StreamStats
+from dbv_edge.control.client import ControlClient
+from dbv_edge.control.config import StreamConfig
+from dbv_edge.device import Device
 from dbv_edge.transport.base import AbstractTransport
 from dbv_edge.transport.usb_serial import SerialTransport
 
 __all__ = [
     "AbstractTransport",
+    "ControlClient",
     "DataStream",
+    "Device",
     "FFTFrame",
     "Frame",
     "FrameBuffer",
     "Scale",
     "SerialTransport",
+    "StreamConfig",
     "StreamStats",
     "TimeSeriesFrame",
     "__version__",

@@ -115,8 +115,8 @@ class DataStream:
 
 
 if __name__ == "__main__":
-    # Live smoke through the real API (was usb_serial.py's pull loop).
-    # Streaming must already be ON ($EAR,STREAM,ON on the CMD port, DTR up).
+
+    # Stream test, stream must be enabled separately
     import time
     from dbv_edge.transport.usb_serial import SerialTransport
 

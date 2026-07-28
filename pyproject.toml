@@ -16,21 +16,6 @@ authors = [
     { name = "Colin Vincent", email = "colin@dbvtechnology.com" },
     { name = "Jake Javier", email = "jake@dbvtechnology.com" },
 ]
-keywords = ["acoustic", "stm32", "usb", "cdc", "streaming", "fft", "sensor"]
-classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
-    "Intended Audience :: Science/Research",
-    "Intended Audience :: Developers",
-    "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Topic :: Scientific/Engineering",
-    "Topic :: System :: Hardware",
-]
 dependencies = [
     "pyserial>=3.5",
     "numpy>=1.24",
@@ -46,7 +31,6 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/DBV-Technology-LLC/dbv-edge"
 Repository = "https://github.com/DBV-Technology-LLC/dbv-edge"
 Issues = "https://github.com/DBV-Technology-LLC/dbv-edge/issues"
 
@@ -54,10 +38,9 @@ Issues = "https://github.com/DBV-Technology-LLC/dbv-edge/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-# Ship the PEP 561 marker so downstream type checkers honor our hints.
+# PEP 561 marker so downstream type checkers honor our hints
 "dbv_edge" = ["py.typed"]
 
 [tool.setuptools_scm]
-# Version derived from git tags; untagged commits → 0.1.0.dev<N>+g<sha>
-# Writes the resolved version into the built wheel/sdist metadata.
+# Version from git tags; untagged builds fall back
 fallback_version = "0.0.0+unknown"

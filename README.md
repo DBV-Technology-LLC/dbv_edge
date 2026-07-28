@@ -1,11 +1,11 @@
 # dbv-edge
 
-Python library for the DBV Embedded Acoustic Recorder
+Python library for the DBV Embedded Acoustic Recorder - Edge Processing
 
 ## Install
 
 ```bash
-pip install git+https://github.com/DBV-Technology-LLC/dbv-edge@v0.0.1
+pip install git+https://github.com/DBV-Technology-LLC/dbv-edge@v0.0.2
 ```
 
 - pip install upgrades / removes old version automatically
@@ -19,41 +19,47 @@ Optional extras:
 | `[test]` | `pytest` | Running the test suite |
 | `[dev]` | everything above + `build` | Local development |
 
-`pip install dbv-edge[...]`
+`pip install "dbv-edge[dev] @ git+https://github.com/DBV-Technology-LLC/dbv-edge@v0.0.2"`
 
-## Quick usage
+## Quick Start
+
+Linux:
+```shell
+(.venv) user@bs:~/dbv-edge $ lsusb
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 0424:2514 Microchip Technology, Inc. (formerly SMSC) USB 2.0 Hub
+Bus 001 Device 003: ID cafe:4002 DBV Technology, LLC Embedded Acoustic Recorder```
+
+`ls -l /dev/serial/by-id/`
+
+python examples/stream_stats.py --stream /dev/ttyACM0 --cmd /dev/ttyACM1
+
+## API Usage
 
 The device boots with streaming ON but requires $EAR,RECORD,ON to be sent for .wav file Runs
 
-NOTE: v0.0.1 has no command/control yet. A command is a serial $EAR,CMD shown below
-
 ```python
-from dbv_edge import DataStream, SerialTransport
+from dbv_edge import Device, StreamConfig, TimeSeriesFrame
 
-cmd = SerialTransport("COM14", timeout=0.5)     # CMD port (CDC1), DTR on
-cmd.open()
-cmd.write(b"$EAR,STREAM,ON\r\n")
-
-t = SerialTransport("COM13", timeout=0.05)      # stream port (CDC0)
-stream = DataStream(t)
-stream.start()                                  # background reader thread
-try:
-    for frame in stream.frames():               # TimeSeriesFrame | FFTFrame
+with Device(cmd_port="COM14", stream_port="COM13") as dev:
+    dev.configure(StreamConfig(mode="TS", freq=125_000))
+    dev.start()                                     # background reader thread
+    for frame in dev.frames(only=TimeSeriesFrame):  # TimeSeriesFrame | FFTFrame
         print(frame.packet_id, frame.data.shape)
-finally:
-    stream.stop()
-    t.close()
-    cmd.write(b"$EAR,STREAM,OFF\r\n")
-    cmd.close()
-print(stream.stats)     # packets, nbytes, gaps, resyncs, frames_dropped
+print(dev.stream.stats)     # packets, nbytes, gaps, resyncs, frames_dropped
 ```
 
-## Features (v0.0.1)
+`dev.control` is the full command client ($EAR,ACK/VER/TIME/STATUS/CH/STORAGE/STREAM/RECORD + stream settings).
+
+## Features (v0.0.2)
 
 - USB CDC stream transport (pyserial) behind an `AbstractTransport` ABC
 - Time-series and FFT frame parsing — numpy arrays out, explicit dtype and sample rate
 - Wire resync on false markers; gap detection via per-packet sequence numbers (no retry; gaps surface explicitly)
 - Bounded drop-oldest frame buffer — a slow consumer loses old frames (counted), never stalls the reader
+- Command/control client — $EAR request/response with timeouts, one typed method per command
+- StreamConfig — immutable, validated stream settings; configure() returns the device's actual config
+- Device — both ports as one object: configure/start/frames/stop, `with` releases everything
 
 ## Local development
 
@@ -88,6 +94,8 @@ Untagged commits after a tag → `0.0.2.dev<N>+g<sha>`
 src/dbv_edge/      installed package
   data/            wire format: header, frames, codec, buffer, stream
   transport/       byte transports: ABC + USB serial
+  control/         $EAR command client + StreamConfig
+  device.py        Device: control + stream as one object
 examples/          runnable demos
 ```
 

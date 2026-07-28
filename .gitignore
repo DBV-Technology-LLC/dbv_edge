@@ -1,6 +1,7 @@
 docs/
 plans/
 .claude/
+*.wav
 
 # Python bytecode
 __pycache__/
