@@ -1,3 +1,13 @@
+## 1.0.0 - 2026-08-04
+
+First stable release. License and copyright formalization; API unchanged
+from 0.0.3.
+
+### 8/4/2026
+- SPDX-FileCopyrightText / SPDX-License-Identifier headers on every source file
+- LICENSE: DBV Technology LLC copyright assertion above the LGPL-3.0-or-later text
+- README: copyright + trademark notice in the License section; install refs point at v1.0.0
+
 ## 0.0.3 - 2026-07-27
 
 New 20-byte packet header (exact-Hz freq, decim/win/ovl, filtered bit, CRC-8),
