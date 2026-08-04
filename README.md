@@ -102,4 +102,11 @@ examples/          runnable demos
 
 ## License
 
-LGPL-3.0-or-later. See [LICENSE](LICENSE)
+Copyright (C) 2026 DBV Technology LLC.
+
+dbv-edge is free software, released under the GNU Lesser General Public
+License v3.0 or (at your option) any later version (`LGPL-3.0-or-later`).
+See [LICENSE](LICENSE).
+
+"DBV" and the DBV logo are trademarks of DBV Technology LLC. This license
+does not grant permission to use the DBV name, logo, or product names.

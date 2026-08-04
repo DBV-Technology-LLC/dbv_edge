@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 DBV Technology LLC
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """record_fft.py: Record the FFT stream from the DBV EAR
 

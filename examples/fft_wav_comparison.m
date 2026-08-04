@@ -1,3 +1,6 @@
+% SPDX-FileCopyrightText: 2026 DBV Technology LLC
+% SPDX-License-Identifier: LGPL-3.0-or-later
+
 %% DBV Embedded Acoustic Recorder MAT processing
 %
 %
@@ -8,7 +11,7 @@
 % 7/24/2026
 
 %% [1] Load the FFT coefficients from capture.mat
-load('capture.mat')          % data [n_frames x n_bins] + settings
+load('fft_test_12kHz.mat')          % data [n_frames x n_bins] + settings
 
 % Pull out the FFT info from the .mat
 freq  = double(freq);  
@@ -44,7 +47,7 @@ cb = colorbar; ylabel(cb, 'dBFS'); clim([-96 0]);
 
 %% [2] Load the Time Series data from capture.wav
 
-[x, fs_wav] = audioread('capture.wav');   % int16 -> [-1, 1) full scale
+[x, fs_wav] = audioread('sweep2.wav');   % int16 -> [-1, 1) full scale
 
 switch win
     case 'RECT',            w = rectwin(ws);

@@ -1,3 +1,10 @@
+dbv-edge — Python library for the DBV Embedded Acoustic Recorder
+Copyright (C) 2026 DBV Technology LLC
+
+This library is free software, distributed under the GNU Lesser General
+Public License version 3 or (at your option) any later version, the full
+text of which follows.
+
                    GNU LESSER GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
